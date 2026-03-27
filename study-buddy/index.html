@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="书童小助手">
+<meta name="theme-color" content="#4f46e5">
+<meta name="description" content="电路原理学习规划与监督助手，150天学完全书">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icon.svg">
+<title>📚 书童小助手 - 电路原理</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --primary: #4f46e5;
+    --primary-light: #818cf8;
+    --primary-dark: #3730a3;
+    --secondary: #06b6d4;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --bg: #f0f4ff;
+    --card: #ffffff;
+    --text: #1e293b;
+    --text-light: #64748b;
+    --border: #e2e8f0;
+    --shadow: 0 4px 24px rgba(79,70,229,0.10);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  /* Header */
+  .header { background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 60%, var(--secondary) 100%); color: white; padding: 0 24px; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 12px rgba(79,70,229,0.25); }
+  .header-inner { max-width: 1200px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .logo { font-size: 22px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .date-display { font-size: 13px; opacity: 0.85; background: rgba(255,255,255,0.15); padding: 4px 12px; border-radius: 20px; }
+
+  /* Main Layout */
+  .main { max-width: 1200px; margin: 0 auto; padding: 24px 16px; }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 8px; margin-bottom: 24px; background: var(--card); padding: 6px; border-radius: 16px; box-shadow: var(--shadow); }
+  .tab { flex: 1; padding: 10px 8px; border: none; background: none; border-radius: 12px; cursor: pointer; font-size: 14px; font-weight: 600; color: var(--text-light); transition: all .2s; display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .tab.active { background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: white; box-shadow: 0 2px 8px rgba(79,70,229,0.3); }
+  .tab:hover:not(.active) { background: var(--bg); color: var(--primary); }
+
+  /* Cards */
+  .card { background: var(--card); border-radius: 16px; padding: 20px; box-shadow: var(--shadow); margin-bottom: 16px; }
+  .card-title { font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+
+  /* Stats Row */
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+  .stat-card { background: var(--card); border-radius: 14px; padding: 16px; box-shadow: var(--shadow); text-align: center; border-top: 4px solid var(--primary); }
+  .stat-card.green { border-color: var(--success); }
+  .stat-card.orange { border-color: var(--warning); }
+  .stat-card.cyan { border-color: var(--secondary); }
+  .stat-num { font-size: 28px; font-weight: 800; color: var(--primary); }
+  .stat-card.green .stat-num { color: var(--success); }
+  .stat-card.orange .stat-num { color: var(--warning); }
+  .stat-card.cyan .stat-num { color: var(--secondary); }
+  .stat-label { font-size: 12px; color: var(--text-light); margin-top: 4px; }
+
+  /* Progress Bar */
+  .progress-wrap { background: #e8eef9; border-radius: 99px; height: 12px; overflow: hidden; }
+  .progress-bar { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--primary), var(--secondary)); transition: width .6s cubic-bezier(.4,0,.2,1); }
+  .progress-bar.green { background: linear-gradient(90deg, var(--success), #34d399); }
+  .progress-bar.orange { background: linear-gradient(90deg, var(--warning), #fbbf24); }
+
+  /* Today Task */
+  .today-section { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .task-list { list-style: none; }
+  .task-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; margin-bottom: 8px; background: var(--bg); cursor: pointer; transition: all .2s; border: 2px solid transparent; }
+  .task-item:hover { border-color: var(--primary-light); background: #eef2ff; }
+  .task-item.done { opacity: 0.6; }
+  .task-item.done .task-text { text-decoration: line-through; color: var(--text-light); }
+  .task-check { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all .2s; }
+  .task-item.done .task-check { background: var(--success); border-color: var(--success); color: white; }
+  .task-tag { font-size: 11px; padding: 2px 8px; border-radius: 20px; font-weight: 600; flex-shrink: 0; }
+  .tag-read { background: #dbeafe; color: #1d4ed8; }
+  .tag-exercise { background: #dcfce7; color: #16a34a; }
+  .tag-review { background: #fef3c7; color: #b45309; }
+  .tag-preview { background: #ede9fe; color: #6d28d9; }
+
+  /* Chapter List */
+  .chapter-grid { display: flex; flex-direction: column; gap: 8px; }
+  .chapter-row { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 12px; background: var(--bg); cursor: pointer; transition: all .2s; }
+  .chapter-row:hover { background: #eef2ff; }
+  .chapter-row.active-chapter { background: #eef2ff; border: 2px solid var(--primary-light); }
+  .chapter-num { width: 32px; height: 32px; border-radius: 50%; background: var(--primary); color: white; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .chapter-num.done-ch { background: var(--success); }
+  .chapter-num.partial { background: var(--warning); }
+  .chapter-info { flex: 1; }
+  .chapter-name { font-size: 13px; font-weight: 600; color: var(--text); }
+  .chapter-meta { font-size: 11px; color: var(--text-light); margin-top: 2px; }
+  .chapter-prog { width: 80px; }
+
+  /* Schedule Table */
+  .schedule-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .schedule-table th { background: #eef2ff; color: var(--primary-dark); padding: 10px 12px; text-align: left; font-weight: 700; border-bottom: 2px solid var(--border); }
+  .schedule-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  .schedule-table tr:hover td { background: #f8fafc; }
+  .schedule-table tr.today-row td { background: #eef2ff; font-weight: 600; }
+
+  /* Day Status Badge */
+  .day-badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+  .badge-done { background: #dcfce7; color: #16a34a; }
+  .badge-today { background: #dbeafe; color: #1d4ed8; }
+  .badge-pending { background: #f1f5f9; color: var(--text-light); }
+  .badge-overdue { background: #fee2e2; color: var(--danger); }
+
+  /* Chart Container */
+  .chart-wrap { position: relative; height: 220px; }
+
+  /* Streak */
+  .streak-grid { display: flex; flex-wrap: wrap; gap: 4px; }
+  .streak-dot { width: 18px; height: 18px; border-radius: 4px; background: #e2e8f0; transition: all .2s; }
+  .streak-dot.done-day { background: var(--success); }
+  .streak-dot.today-dot { background: var(--primary); box-shadow: 0 0 0 2px white, 0 0 0 4px var(--primary); }
+
+  /* Motivate Banner */
+  .motivate { background: linear-gradient(135deg, #fef3c7, #fffbeb); border: 1px solid #fde68a; border-radius: 14px; padding: 14px 18px; margin-bottom: 16px; display: flex; align-items: center; gap: 12px; }
+  .motivate-icon { font-size: 28px; }
+  .motivate-text strong { display: block; font-size: 15px; color: #92400e; }
+  .motivate-text span { font-size: 12px; color: #b45309; }
+
+  /* Button */
+  .btn { padding: 8px 18px; border-radius: 10px; border: none; cursor: pointer; font-size: 14px; font-weight: 600; transition: all .2s; }
+  .btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: white; box-shadow: 0 2px 8px rgba(79,70,229,0.3); }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(79,70,229,0.4); }
+  .btn-sm { padding: 5px 12px; font-size: 12px; border-radius: 8px; }
+  .btn-success { background: var(--success); color: white; }
+  .btn-outline { background: transparent; border: 2px solid var(--primary); color: var(--primary); }
+
+  /* Section Nav */
+  .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+
+  /* Celebration */
+  .celebration { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9999; display: none; }
+  .confetti-piece { position: absolute; width: 10px; height: 10px; border-radius: 2px; animation: confetti-fall 3s ease-in forwards; }
+  @keyframes confetti-fall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* Modal */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 200; display: none; align-items: center; justify-content: center; }
+  .modal-overlay.show { display: flex; }
+  .modal { background: white; border-radius: 20px; padding: 28px; max-width: 420px; width: 90%; box-shadow: 0 20px 60px rgba(0,0,0,0.2); animation: modal-in .3s cubic-bezier(.34,1.56,.64,1); }
+  @keyframes modal-in { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+  /* Alert */
+  .alert { padding: 12px 16px; border-radius: 10px; font-size: 13px; margin-bottom: 12px; }
+  .alert-info { background: #eff6ff; color: #1d4ed8; border-left: 4px solid #3b82f6; }
+  .alert-success { background: #f0fdf4; color: #166534; border-left: 4px solid var(--success); }
+  .alert-warning { background: #fffbeb; color: #92400e; border-left: 4px solid var(--warning); }
+
+  /* Empty state */
+  .empty { text-align: center; padding: 40px 20px; color: var(--text-light); }
+  .empty-icon { font-size: 48px; margin-bottom: 12px; }
+
+  /* Input group */
+  .input-group { margin-bottom: 14px; }
+  .input-group label { font-size: 13px; font-weight: 600; color: var(--text); display: block; margin-bottom: 6px; }
+  .input-group input, .input-group select { width: 100%; padding: 10px 12px; border-radius: 10px; border: 2px solid var(--border); font-size: 14px; transition: border .2s; outline: none; }
+  .input-group input:focus, .input-group select:focus { border-color: var(--primary); }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .today-section { grid-template-columns: 1fr; }
+    .tab { font-size: 12px; padding: 8px 4px; }
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--primary-light); border-radius: 3px; }
+
+  /* View panels */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 768px) { .two-col { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<div class="celebration" id="celebration"></div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="taskModal">
+  <div class="modal">
+    <div style="font-size:24px; margin-bottom:12px;" id="modalIcon">✅</div>
+    <div style="font-size:18px; font-weight:700; margin-bottom:8px;" id="modalTitle">任务完成！</div>
+    <div style="font-size:14px; color:var(--text-light); margin-bottom:20px;" id="modalMsg">继续加油！</div>
+    <button class="btn btn-primary" onclick="closeModal()">太棒了！</button>
+  </div>
+</div>
+
+<!-- Header -->
+<header class="header">
+  <div class="header-inner">
+    <div class="logo">📚 书童小助手</div>
+    <div id="headerDate" class="date-display"></div>
+  </div>
+</header>
+
+<!-- Main -->
+<main class="main">
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('today')">
+      📅 今日任务
+    </button>
+    <button class="tab" onclick="switchTab('schedule')">
+      🗓️ 学习计划
+    </button>
+    <button class="tab" onclick="switchTab('chapters')">
+      📖 章节进度
+    </button>
+    <button class="tab" onclick="switchTab('stats')">
+      📊 学习统计
+    </button>
+  </div>
+
+  <!-- ===== TODAY VIEW ===== -->
+  <div class="view active" id="view-today">
+
+    <!-- Motivate Banner -->
+    <div class="motivate" id="motivateBanner">
+      <div class="motivate-icon" id="motivateIcon">⚡</div>
+      <div class="motivate-text">
+        <strong id="motivateTitle">今日学习任务等你来完成！</strong>
+        <span id="motivateSubtitle">保持节奏，每天进步一点点</span>
+      </div>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-num" id="totalProgress">0%</div>
+        <div class="stat-label">总体进度</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-num" id="daysLearned">0</div>
+        <div class="stat-label">已学天数</div>
+      </div>
+      <div class="stat-card orange">
+        <div class="stat-num" id="streakDays">0</div>
+        <div class="stat-label">连续打卡</div>
+      </div>
+      <div class="stat-card cyan">
+        <div class="stat-num" id="remainDays">150</div>
+        <div class="stat-label">剩余天数</div>
+      </div>
+    </div>
+
+    <!-- Today Tasks + Daily Info -->
+    <div class="today-section">
+
+      <!-- Today Tasks -->
+      <div class="card">
+        <div class="section-header">
+          <div class="card-title">📋 今日学习清单</div>
+          <div id="todayDateLabel" style="font-size:12px; color:var(--text-light);"></div>
+        </div>
+        <ul class="task-list" id="todayTasks"></ul>
+        <div style="margin-top: 12px; display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm" onclick="checkAllToday()">✓ 全部完成</button>
+          <button class="btn btn-outline btn-sm" onclick="resetToday()">↺ 重置今日</button>
+        </div>
+      </div>
+
+      <!-- Daily Progress -->
+      <div class="card">
+        <div class="card-title">📈 今日完成情况</div>
+        <div style="margin-bottom: 20px;">
+          <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+            <span style="font-size:13px; color:var(--text-light);">阅读进度</span>
+            <span style="font-size:13px; font-weight:700;" id="readProgLabel">0/0 节</span>
+          </div>
+          <div class="progress-wrap"><div class="progress-bar" id="readProgBar" style="width:0%"></div></div>
+        </div>
+        <div style="margin-bottom: 20px;">
+          <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+            <span style="font-size:13px; color:var(--text-light);">习题进度</span>
+            <span style="font-size:13px; font-weight:700;" id="exerProgLabel">0/0 题</span>
+          </div>
+          <div class="progress-wrap"><div class="progress-bar green" id="exerProgBar" style="width:0%"></div></div>
+        </div>
+        <div style="margin-bottom: 20px;">
+          <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+            <span style="font-size:13px; color:var(--text-light);">总完成率</span>
+            <span style="font-size:13px; font-weight:700;" id="totalProgLabel">0%</span>
+          </div>
+          <div class="progress-wrap"><div class="progress-bar orange" id="totalProgBar" style="width:0%"></div></div>
+        </div>
+
+        <div class="alert alert-info" id="todayTip" style="margin-top:8px; font-size:12px;"></div>
+      </div>
+    </div>
+
+    <!-- Streak Calendar -->
+    <div class="card">
+      <div class="card-title">🔥 打卡记录（近30天）</div>
+      <div class="streak-grid" id="streakGrid"></div>
+      <div style="margin-top:12px; display:flex; gap:16px; font-size:12px; color:var(--text-light);">
+        <span><span style="display:inline-block; width:14px; height:14px; background:var(--success); border-radius:3px; vertical-align:middle; margin-right:4px;"></span>已完成</span>
+        <span><span style="display:inline-block; width:14px; height:14px; background:var(--primary); border-radius:3px; vertical-align:middle; margin-right:4px;"></span>今天</span>
+        <span><span style="display:inline-block; width:14px; height:14px; background:#e2e8f0; border-radius:3px; vertical-align:middle; margin-right:4px;"></span>未开始</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SCHEDULE VIEW ===== -->
+  <div class="view" id="view-schedule">
+    <div class="card">
+      <div class="section-header">
+        <div class="card-title">🗓️ 150天完整学习计划</div>
+        <div style="font-size:12px; color:var(--text-light);" id="scheduleRange"></div>
+      </div>
+      <div class="alert alert-info" style="margin-bottom:14px;">
+        📌 计划说明：每天阅读约4页，完成1-2道习题，并安排预习和复习。每章结束后有专项复习日，全书完成后有综合复习。
+      </div>
+      <div style="overflow-x:auto; max-height:500px; overflow-y:auto;">
+        <table class="schedule-table" id="scheduleTable">
+          <thead>
+            <tr>
+              <th>天数</th>
+              <th>日期</th>
+              <th>学习内容</th>
+              <th>习题</th>
+              <th>类型</th>
+              <th>状态</th>
+            </tr>
+          </thead>
+          <tbody id="scheduleTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== CHAPTERS VIEW ===== -->
+  <div class="view" id="view-chapters">
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">📚 章节总览</div>
+        <div class="chapter-grid" id="chapterList"></div>
+      </div>
+      <div class="card" id="chapterDetail">
+        <div class="card-title">📖 选择一个章节查看详情</div>
+        <div class="empty">
+          <div class="empty-icon">👈</div>
+          <div>点击左侧章节查看详细进度</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== STATS VIEW ===== -->
+  <div class="view" id="view-stats">
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">📊 整体进度</div>
+        <div class="chart-wrap"><canvas id="overallChart"></canvas></div>
+        <div style="margin-top:16px;">
+          <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+            <span style="font-size:13px;">阅读进度</span>
+            <span style="font-size:13px; font-weight:700;" id="totalReadLabel">0%</span>
+          </div>
+          <div class="progress-wrap"><div class="progress-bar" id="totalReadBar" style="width:0%"></div></div>
+          <div style="display:flex; justify-content:space-between; margin-top:10px; margin-bottom:6px;">
+            <span style="font-size:13px;">习题进度</span>
+            <span style="font-size:13px; font-weight:700;" id="totalExerLabel">0%</span>
+          </div>
+          <div class="progress-wrap"><div class="progress-bar green" id="totalExerBar" style="width:0%"></div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📈 各章完成情况</div>
+        <div class="chart-wrap"><canvas id="chapterChart"></canvas></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🏆 学习成就</div>
+      <div id="achievements" style="display:flex; flex-wrap:wrap; gap:10px;"></div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+// ========== DATA ==========
+const BOOK_DATA = {
+  title: "电路原理",
+  totalPages: 600,
+  totalDays: 150,
+  startDate: "2026-03-27",
+  chapters: [
+    { id:1, name:"电路元件和电路定律", sections:7, exercises:12, pages:30 },
+    { id:2, name:"简单电阻电路的分析方法", sections:6, exercises:11, pages:28 },
+    { id:3, name:"线性电阻电路的一般分析方法", sections:3, exercises:18, pages:25 },
+    { id:4, name:"电路的若干定理", sections:6, exercises:21, pages:32 },
+    { id:5, name:"含运算放大器的电阻电路", sections:2, exercises:8, pages:18 },
+    { id:6, name:"电容元件和电感元件", sections:4, exercises:6, pages:18 },
+    { id:7, name:"动态电路", sections:7, exercises:17, pages:38 },
+    { id:8, name:"二阶电路", sections:4, exercises:12, pages:28 },
+    { id:9, name:"阶跃响应、冲激响应和卷积积分", sections:5, exercises:9, pages:22 },
+    { id:10, name:"正弦电流电路的稳态分析", sections:11, exercises:28, pages:52 },
+    { id:11, name:"含有互感元件的电路", sections:5, exercises:17, pages:30 },
+    { id:12, name:"电路的频率响应", sections:10, exercises:17, pages:35 },
+    { id:13, name:"三相电路", sections:4, exercises:12, pages:25 },
+    { id:14, name:"周期性激励下电路的稳态响应", sections:6, exercises:14, pages:28 },
+    { id:15, name:"傅里叶变换和拉普拉斯变换", sections:12, exercises:20, pages:55 },
+    { id:16, name:"二端口(网络)", sections:7, exercises:15, pages:32 },
+    { id:17, name:"网络图论基础", sections:9, exercises:11, pages:30 },
+    { id:18, name:"状态变量法", sections:4, exercises:9, pages:20 },
+    { id:19, name:"非线性电路简介", sections:15, exercises:16, pages:42 },
+    { id:20, name:"分布参数电路", sections:17, exercises:12, pages:42 },
+  ]
+};
+
+const TOTAL_EXERCISES = BOOK_DATA.chapters.reduce((s,c) => s+c.exercises, 0);
+const TOTAL_SECTIONS = BOOK_DATA.chapters.reduce((s,c) => s+c.sections, 0);
+
+// ========== STATE ==========
+function loadState() {
+  try {
+    return JSON.parse(localStorage.getItem('studyBuddy_state') || 'null') || initState();
+  } catch(e) { return initState(); }
+}
+function initState() {
+  return {
+    chapterProgress: BOOK_DATA.chapters.map(c => ({
+      id: c.id,
+      sectionsRead: 0,
+      exercisesDone: 0,
+      status: 'pending' // pending | reading | done
+    })),
+    dayLogs: {}, // date string -> { tasks: {taskId: bool}, completed: bool }
+    startDate: BOOK_DATA.startDate,
+  };
+}
+function saveState(state) {
+  localStorage.setItem('studyBuddy_state', JSON.stringify(state));
+}
+let state = loadState();
+
+// ========== SCHEDULE GENERATOR ==========
+// Strategy:
+// Phase 1 (Days 1-120): Learn all 20 chapters (~4 pages/day)
+// Phase 2 (Days 121-140): Chapter review rounds
+// Phase 3 (Days 141-150): Full book comprehensive review
+
+function generateSchedule() {
+  const schedule = [];
+  const start = new Date(BOOK_DATA.startDate);
+  let dayIdx = 0;
+
+  // Build day-by-day plan for each chapter
+  // Each chapter: preview day + reading days + exercise days + review day
+  for (let ci = 0; ci < BOOK_DATA.chapters.length; ci++) {
+    const ch = BOOK_DATA.chapters[ci];
+    const totalDaysForChapter = Math.round(ch.pages / 4) + 2; // +2 for preview & review
+
+    // Preview day
+    const previewDate = addDays(start, dayIdx);
+    schedule.push({
+      day: dayIdx + 1,
+      date: formatDate(previewDate),
+      type: 'preview',
+      chapterId: ch.id,
+      content: `预习第${ch.id}章：${ch.name}（通读目录，了解重点）`,
+      exercises: 0,
+      sections: 0,
+    });
+    dayIdx++;
+
+    // Reading days - distribute sections across days
+    const readDays = Math.ceil(ch.sections / 1.5);
+    let sectionsLeft = ch.sections;
+    for (let rd = 0; rd < readDays && sectionsLeft > 0; rd++) {
+      const secNow = Math.min(2, sectionsLeft);
+      sectionsLeft -= secNow;
+      const d = addDays(start, dayIdx);
+      const secStart = ch.sections - sectionsLeft - secNow + 1;
+      const secEnd = ch.sections - sectionsLeft;
+      schedule.push({
+        day: dayIdx + 1,
+        date: formatDate(d),
+        type: 'read',
+        chapterId: ch.id,
+        content: `第${ch.id}章 第${secStart}-${secEnd}节：${getSecNames(ch.id, secStart, secEnd)}`,
+        exercises: 0,
+        sections: secNow,
+      });
+      dayIdx++;
+    }
+
+    // Exercise days - distribute exercises across days
+    const exDays = Math.ceil(ch.exercises / 3);
+    let exLeft = ch.exercises;
+    let exDone = 0;
+    for (let ed = 0; ed < exDays && exLeft > 0; ed++) {
+      const exNow = Math.min(3, exLeft);
+      exLeft -= exNow;
+      const d = addDays(start, dayIdx);
+      schedule.push({
+        day: dayIdx + 1,
+        date: formatDate(d),
+        type: 'exercise',
+        chapterId: ch.id,
+        content: `第${ch.id}章 习题 第${exDone+1}-${exDone+exNow}题`,
+        exercises: exNow,
+        sections: 0,
+      });
+      exDone += exNow;
+      dayIdx++;
+    }
+
+    // Review day
+    const reviewDate = addDays(start, dayIdx);
+    schedule.push({
+      day: dayIdx + 1,
+      date: formatDate(reviewDate),
+      type: 'review',
+      chapterId: ch.id,
+      content: `复习第${ch.id}章：${ch.name}（整理笔记，梳理知识点）`,
+      exercises: 0,
+      sections: 0,
+    });
+    dayIdx++;
+
+    if (dayIdx >= 120) break; // Cap at 120 days for chapter learning
+  }
+
+  // Days 121-140: Chapter group review
+  const reviewGroups = [
+    { days: [121,122,123,124], chs: [1,2,3,4,5], label: "第1-5章综合复习" },
+    { days: [125,126,127,128], chs: [6,7,8,9], label: "第6-9章综合复习（动态电路）" },
+    { days: [129,130,131,132], chs: [10,11,12,13], label: "第10-13章综合复习（交流电路）" },
+    { days: [133,134,135,136], chs: [14,15,16,17], label: "第14-17章综合复习（变换方法）" },
+    { days: [137,138,139,140], chs: [18,19,20], label: "第18-20章综合复习" },
+  ];
+  for (let i = 121; i <= 140; i++) {
+    const d = addDays(start, i - 1);
+    const group = reviewGroups.find(g => g.days.includes(i));
+    schedule.push({
+      day: i,
+      date: formatDate(d),
+      type: 'group-review',
+      chapterId: null,
+      content: group ? group.label : `综合复习（第${i}天）`,
+      exercises: 0,
+      sections: 0,
+    });
+  }
+
+  // Days 141-150: Final comprehensive review
+  const finalTopics = [
+    "全书通读：直流电路（第1-5章）",
+    "全书通读：动态电路（第6-9章）",
+    "全书通读：正弦稳态分析（第10-13章）",
+    "全书通读：变换分析方法（第14-17章）",
+    "全书通读：高级专题（第18-20章）",
+    "综合练习：经典电路分析题目",
+    "综合练习：习题错题复盘",
+    "综合练习：重难点整理",
+    "模拟考试：全书综合测试",
+    "🎉 学习完成！总结与回顾",
+  ];
+  for (let i = 141; i <= 150; i++) {
+    const d = addDays(start, i - 1);
+    schedule.push({
+      day: i,
+      date: formatDate(d),
+      type: 'final-review',
+      chapterId: null,
+      content: finalTopics[i - 141],
+      exercises: 0,
+      sections: 0,
+    });
+  }
+
+  return schedule.slice(0, 150);
+}
+
+const CHAPTER_SECTIONS = {
+  1: ["电路和电路模型","电流、电压、电动势及其参考方向","电路元件的功率","电阻元件","电源元件","基尔霍夫定律","受控电源"],
+  2: ["串联电阻电路","并联电阻电路","星形联接与三角形联接等效变换","理想电源的串联和并联","电压电源与电流电源的等效转换","两个电阻电路的例子"],
+  3: ["支路电流法","回路电流法","节点电压法"],
+  4: ["叠加定理","替代定理","戴维南定理和诺顿定理","特勒根定理","互易定理","对偶电路和对偶原理"],
+  5: ["运算放大器和它的静态特性","含运算放大器的电阻电路分析"],
+  6: ["电容元件","电容的串联和并联电路","电感元件","电感的串联和并联电路"],
+  7: ["动态电路概述","电路中起始条件的确定","一阶电路的零输入响应","一阶电路的零状态响应","一阶电路的全响应","求解一阶电路的三要素法","脉冲序列作用下的RC电路"],
+  8: ["线性二阶电路的微分方程及其标准形式","二阶电路的零输入响应","二阶电路的零状态响应和全响应","一个线性含受控源电路的分析"],
+  9: ["阶跃函数和冲激函数","阶跃响应","冲激响应","卷积积分","电容电压和电感电流的跃变"],
+  10: ["正弦量的基本概念","周期性电流电压的有效值","正弦电压(流)激励下电路的稳态响应","正弦量的相量表示","电阻电感电容上电压与电流的相量关系","基尔霍夫定律的相量形式","阻抗导纳及其等效转换","用相量法分析电路的正弦稳态响应","正弦电流电路中的功率","复功率","最大功率传输定理"],
+  11: ["互感和互感电压","互感线圈的串联和并联","有互感的电路的计算","全耦合变压器和理想变压器","变压器的电路模型"],
+  12: ["串联电路的谐振","并联电路的谐振","串并联电路的谐振","复频率和相量法的拓广","网络函数","网络函数的频率响应","阻抗和频率的归一化","滤波器的概念","无源滤波器","有源滤波器"],
+  13: ["三相电源","对称三相电路","不对称三相电路示例","三相电路的功率"],
+  14: ["周期性非正弦激励","傅里叶级数","谐波分析法","周期电压电流的有效值和平均值","周期电流电路中的功率","周期性激励下的三相电路"],
+  15: ["傅里叶级数的指数形式","非周期函数的谐波分析","傅里叶变换在电路分析中的应用","拉普拉斯变换","常用函数的拉普拉斯变换","拉普拉斯变换的基本性质","拉普拉斯反变换","复频域中的电路定律","拉普拉斯变换法分析电路","网络函数","网络函数的极点分布","卷积定理"],
+  16: ["二端口概述","二端口的参数和方程","二端口的等效电路","二端口的联接","二端口的特性阻抗和传播常数","二端口的转移函数","回转器与负阻抗变换器"],
+  17: ["网络的图","图的矩阵表示","典型支路和支路约束","节点法","含受控源电路的节点分析","割集法","回路法","改进节点法","表格法"],
+  18: ["状态变量和状态方程","状态方程的列写方法","状态方程的时域解析解法","状态方程的拉普拉斯变换法求解"],
+  19: ["非线性电阻的特性","非线性电容元件","非线性电感元件","非线性电阻电路的方程","仅含一个非线性电阻的电路","非线性电阻电路方程解答的存在性与唯一性","非线性电阻电路方程的数值求解","小信号分析方法","二阶非线性电路的状态方程","非线性动态电路方程的数值求解","相平面","非线性电路方程的线性化","平衡点的稳定性","一个非线性振荡电路","范德坡方程的近似解"],
+  20: ["问题的提出","均匀传输线方程","无损传输线方程的通解","终端开路的无损传输线","无损传输线上波的反射和透射","接入电阻负载时传输线上的波过程","终端接电阻的无损传输线","终端接电容的无损传输线","均匀传输线方程的正弦稳念解","均匀传输线上的行波","均匀传输线方程的双曲函数解","传播常数与特性阻抗","传输线上波的反射系数","终端接特性阻抗的传输线","不同负载条件下的传输线","无损传输线上的驻波现象","均匀传输线的等效网络"],
+};
+
+function getSecNames(chId, start, end) {
+  const secs = CHAPTER_SECTIONS[chId] || [];
+  const names = [];
+  for (let i = start-1; i < end && i < secs.length; i++) names.push(secs[i]);
+  return names.join('、') || `第${start}-${end}节`;
+}
+
+// ========== UTILS ==========
+function addDays(date, days) {
+  const d = new Date(date);
+  d.setDate(d.getDate() + days);
+  return d;
+}
+function formatDate(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth()+1).padStart(2,'0');
+  const dd = String(d.getDate()).padStart(2,'0');
+  return `${y}-${m}-${dd}`;
+}
+function todayStr() { return formatDate(new Date()); }
+function daysBetween(a, b) {
+  return Math.floor((new Date(b) - new Date(a)) / 86400000);
+}
+function getTodayDayIndex() {
+  const d = daysBetween(BOOK_DATA.startDate, todayStr());
+  return Math.max(0, Math.min(d, 149));
+}
+
+const schedule = generateSchedule();
+
+function getTodaySchedule() {
+  const idx = getTodayDayIndex();
+  return schedule[idx] || null;
+}
+
+// ========== RENDER: HEADER ==========
+function renderHeader() {
+  const now = new Date();
+  const options = { year:'numeric', month:'long', day:'numeric', weekday:'long' };
+  document.getElementById('headerDate').textContent = now.toLocaleDateString('zh-CN', options);
+  document.getElementById('todayDateLabel').textContent = now.toLocaleDateString('zh-CN', { month:'long', day:'numeric', weekday:'short' });
+}
+
+// ========== RENDER: TODAY ==========
+function renderToday() {
+  const dayIdx = getTodayDayIndex();
+  const todaySched = schedule[dayIdx];
+  const dateKey = todayStr();
+  const log = state.dayLogs[dateKey] || { tasks: {} };
+
+  // Build tasks for today
+  const tasks = buildTodayTasks(todaySched);
+
+  // Motivate
+  const doneCount = tasks.filter(t => log.tasks[t.id]).length;
+  const allDone = doneCount === tasks.length && tasks.length > 0;
+  const motivate = document.getElementById('motivateBanner');
+  const motivateIcon = document.getElementById('motivateIcon');
+  const motivateTitle = document.getElementById('motivateTitle');
+  const motivateSub = document.getElementById('motivateSubtitle');
+
+  if (allDone) {
+    motivate.style.background = 'linear-gradient(135deg, #d1fae5, #ecfdf5)';
+    motivate.style.borderColor = '#6ee7b7';
+    motivateIcon.textContent = '🎉';
+    motivateTitle.textContent = '今日任务全部完成！太棒了！';
+    motivateSub.textContent = `已连续学习 ${calcStreak()} 天，继续保持！`;
+  } else if (doneCount > 0) {
+    motivateIcon.textContent = '💪';
+    motivateTitle.textContent = `已完成 ${doneCount}/${tasks.length} 项任务，加油！`;
+    motivateSub.textContent = '距今日目标还差一点点，坚持住！';
+  } else {
+    motivateIcon.textContent = '⚡';
+    motivateTitle.textContent = `第 ${dayIdx+1} 天 · 今日学习任务等你来完成！`;
+    motivateSub.textContent = todaySched ? `今日内容：${todaySched.content}` : '保持节奏，每天进步一点点';
+  }
+
+  // Stats
+  const totalDone = calcTotalDone();
+  document.getElementById('totalProgress').textContent = Math.round(totalDone.percent) + '%';
+  document.getElementById('daysLearned').textContent = Object.keys(state.dayLogs).filter(k => state.dayLogs[k].completed).length;
+  document.getElementById('streakDays').textContent = calcStreak();
+  document.getElementById('remainDays').textContent = Math.max(0, 150 - dayIdx);
+
+  // Task list
+  const ul = document.getElementById('todayTasks');
+  ul.innerHTML = '';
+  if (tasks.length === 0) {
+    ul.innerHTML = '<div class="empty"><div class="empty-icon">🎊</div><div>今天没有新任务，可以复习或预习！</div></div>';
+  } else {
+    tasks.forEach(t => {
+      const done = !!log.tasks[t.id];
+      const li = document.createElement('li');
+      li.className = 'task-item' + (done ? ' done' : '');
+      li.innerHTML = `
+        <div class="task-check">${done ? '✓' : ''}</div>
+        <span class="task-tag ${t.tagClass}">${t.tag}</span>
+        <span class="task-text" style="flex:1; font-size:13px;">${t.text}</span>
+      `;
+      li.onclick = () => toggleTask(t.id, tasks);
+      ul.appendChild(li);
+    });
+  }
+
+  // Today progress bars
+  const readTotal = tasks.filter(t => t.type === 'read').length;
+  const readDone = tasks.filter(t => t.type === 'read' && log.tasks[t.id]).length;
+  const exTotal = tasks.filter(t => t.type === 'exercise').length;
+  const exDone = tasks.filter(t => t.type === 'exercise' && log.tasks[t.id]).length;
+  document.getElementById('readProgLabel').textContent = `${readDone}/${readTotal} 节`;
+  document.getElementById('readProgBar').style.width = readTotal ? (readDone/readTotal*100)+'%' : '0%';
+  document.getElementById('exerProgLabel').textContent = `${exDone}/${exTotal} 题`;
+  document.getElementById('exerProgBar').style.width = exTotal ? (exDone/exTotal*100)+'%' : '0%';
+  const totalPct = tasks.length ? Math.round(doneCount/tasks.length*100) : 0;
+  document.getElementById('totalProgLabel').textContent = totalPct + '%';
+  document.getElementById('totalProgBar').style.width = totalPct + '%';
+
+  // Tip
+  const tip = document.getElementById('todayTip');
+  if (todaySched) {
+    const typeMap = { preview:'💡 预习提示：先看章节标题和公式框，大致了解内容结构。', read:'📖 阅读提示：边读边做笔记，遇到不懂的符号先标记，继续读完再回头理解。', exercise:'✏️ 习题提示：先独立思考，做完后与标准答案对比，找出思路差异。', review:'🔄 复习提示：用思维导图整理本章知识点，重点回顾不熟悉的地方。', 'group-review':'📚 综合复习提示：横向对比各章分析方法的异同，建立知识体系。', 'final-review':'🎯 冲刺提示：专注在重难点和易错点，有针对性地强化训练。' };
+    tip.textContent = typeMap[todaySched.type] || '认真学习每一天！';
+  }
+
+  // Streak Grid
+  renderStreakGrid();
+}
+
+function buildTodayTasks(sched) {
+  if (!sched) return [];
+  const tasks = [];
+  const typeConfig = {
+    preview: { tag:'预习', tagClass:'tag-preview' },
+    read: { tag:'阅读', tagClass:'tag-read' },
+    exercise: { tag:'习题', tagClass:'tag-exercise' },
+    review: { tag:'复习', tagClass:'tag-review' },
+    'group-review': { tag:'综合复习', tagClass:'tag-review' },
+    'final-review': { tag:'冲刺', tagClass:'tag-preview' },
+  };
+  const cfg = typeConfig[sched.type] || { tag:'学习', tagClass:'tag-read' };
+
+  if (sched.type === 'read' || sched.type === 'preview' || sched.type === 'review' || sched.type === 'group-review' || sched.type === 'final-review') {
+    tasks.push({ id: 'main', type: sched.type, tag: cfg.tag, tagClass: cfg.tagClass, text: sched.content });
+  }
+
+  if (sched.type === 'exercise' && sched.exercises > 0) {
+    for (let i = 0; i < sched.exercises; i++) {
+      tasks.push({ id: `ex_${i}`, type:'exercise', tag:'习题', tagClass:'tag-exercise', text: `完成${sched.content}的第${i+1}题` });
+    }
+  }
+
+  if (sched.type === 'read') {
+    tasks.push({ id: 'note', type:'note', tag:'笔记', tagClass:'tag-preview', text: '整理今日学习笔记' });
+  }
+
+  return tasks;
+}
+
+function toggleTask(taskId, tasks) {
+  const dateKey = todayStr();
+  if (!state.dayLogs[dateKey]) state.dayLogs[dateKey] = { tasks: {}, completed: false };
+  state.dayLogs[dateKey].tasks[taskId] = !state.dayLogs[dateKey].tasks[taskId];
+
+  const doneCount = tasks.filter(t => state.dayLogs[dateKey].tasks[t.id]).length;
+  const allDone = doneCount === tasks.length;
+  if (allDone && !state.dayLogs[dateKey].completed) {
+    state.dayLogs[dateKey].completed = true;
+    celebrate();
+    showModal('🎉', '今日任务全部完成！', `太棒了！你已连续学习 ${calcStreak()} 天！`);
+  }
+
+  saveState(state);
+  renderToday();
+  renderStats();
+}
+
+function checkAllToday() {
+  const dayIdx = getTodayDayIndex();
+  const todaySched = schedule[dayIdx];
+  const tasks = buildTodayTasks(todaySched);
+  const dateKey = todayStr();
+  if (!state.dayLogs[dateKey]) state.dayLogs[dateKey] = { tasks: {}, completed: false };
+  tasks.forEach(t => { state.dayLogs[dateKey].tasks[t.id] = true; });
+  state.dayLogs[dateKey].completed = true;
+  saveState(state);
+  celebrate();
+  showModal('🎉', '今日任务全部完成！', `真棒！已连续学习 ${calcStreak()} 天！`);
+  renderToday();
+  renderStats();
+}
+
+function resetToday() {
+  const dateKey = todayStr();
+  state.dayLogs[dateKey] = { tasks: {}, completed: false };
+  saveState(state);
+  renderToday();
+}
+
+function renderStreakGrid() {
+  const grid = document.getElementById('streakGrid');
+  grid.innerHTML = '';
+  const today = todayStr();
+  for (let i = 29; i >= 0; i--) {
+    const d = formatDate(addDays(new Date(), -i));
+    const dot = document.createElement('div');
+    dot.className = 'streak-dot';
+    if (d === today) dot.classList.add('today-dot');
+    else if (state.dayLogs[d] && state.dayLogs[d].completed) dot.classList.add('done-day');
+    const dateObj = new Date(d);
+    const dayLog = state.dayLogs[d];
+    dot.title = `${dateObj.getMonth()+1}/${dateObj.getDate()} ${d===today?'今天':(dayLog && dayLog.completed?'已完成':'未完成')}`;
+    grid.appendChild(dot);
+  }
+}
+
+function calcStreak() {
+  let count = 0;
+  let d = new Date();
+  while (true) {
+    const key = formatDate(d);
+    if (state.dayLogs[key] && state.dayLogs[key].completed) { count++; d.setDate(d.getDate()-1); }
+    else break;
+  }
+  return count;
+}
+
+function calcTotalDone() {
+  const completedDays = Object.values(state.dayLogs).filter(v => v.completed).length;
+  return { percent: completedDays / 150 * 100 };
+}
+
+// ========== RENDER: SCHEDULE ==========
+function renderSchedule() {
+  const startD = new Date(BOOK_DATA.startDate);
+  const endD = addDays(startD, 149);
+  document.getElementById('scheduleRange').textContent = `${BOOK_DATA.startDate} 至 ${formatDate(endD)}`;
+
+  const tbody = document.getElementById('scheduleTbody');
+  tbody.innerHTML = '';
+  const today = todayStr();
+  const dayIdx = getTodayDayIndex();
+
+  const typeLabel = { preview:'预习', read:'阅读', exercise:'习题', review:'复习', 'group-review':'综合复习', 'final-review':'冲刺复习' };
+  const typeColor = { preview:'#ede9fe', read:'#dbeafe', exercise:'#dcfce7', review:'#fef3c7', 'group-review':'#ffedd5', 'final-review':'#fce7f3' };
+
+  schedule.forEach((s, idx) => {
+    const tr = document.createElement('tr');
+    const isToday = s.date === today;
+    if (isToday) tr.classList.add('today-row');
+
+    const log = state.dayLogs[s.date];
+    const isDone = log && log.completed;
+    const isOverdue = s.date < today && !isDone;
+
+    let badge = '';
+    if (isDone) badge = '<span class="day-badge badge-done">✓ 已完成</span>';
+    else if (isToday) badge = '<span class="day-badge badge-today">📍 今天</span>';
+    else if (isOverdue) badge = '<span class="day-badge badge-overdue">⚠ 未完成</span>';
+    else badge = '<span class="day-badge badge-pending">待学习</span>';
+
+    tr.innerHTML = `
+      <td style="font-weight:700; color:var(--primary);">Day ${s.day}</td>
+      <td>${s.date}</td>
+      <td>${s.content}</td>
+      <td>${s.exercises > 0 ? s.exercises+'题' : s.type==='exercise' ? '-' : '-'}</td>
+      <td><span style="padding:3px 10px; border-radius:20px; font-size:11px; font-weight:700; background:${typeColor[s.type] || '#f1f5f9'};">${typeLabel[s.type] || s.type}</span></td>
+      <td>${badge}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+// ========== RENDER: CHAPTERS ==========
+function renderChapters() {
+  const list = document.getElementById('chapterList');
+  list.innerHTML = '';
+  BOOK_DATA.chapters.forEach(ch => {
+    const prog = getChapterProgress(ch);
+    const div = document.createElement('div');
+    div.className = 'chapter-row';
+    div.onclick = () => showChapterDetail(ch);
+
+    const numClass = prog.readPct >= 100 ? 'done-ch' : prog.readPct > 0 ? 'partial' : '';
+    div.innerHTML = `
+      <div class="chapter-num ${numClass}">${ch.id}</div>
+      <div class="chapter-info">
+        <div class="chapter-name">第${ch.id}章 ${ch.name}</div>
+        <div class="chapter-meta">${ch.sections}节 · ${ch.exercises}题</div>
+      </div>
+      <div class="chapter-prog">
+        <div class="progress-wrap"><div class="progress-bar${prog.readPct>=100?' green':''}" style="width:${prog.readPct}%"></div></div>
+        <div style="font-size:10px; color:var(--text-light); text-align:right; margin-top:2px;">${Math.round(prog.readPct)}%</div>
+      </div>
+    `;
+    list.appendChild(div);
+  });
+}
+
+function getChapterProgress(ch) {
+  // Calculate from day logs and schedule
+  let sectionsRead = 0, exDone = 0;
+  schedule.forEach(s => {
+    if (s.chapterId !== ch.id) return;
+    const log = state.dayLogs[s.date];
+    if (!log || !log.completed) return;
+    if (s.type === 'read') sectionsRead += s.sections;
+    if (s.type === 'exercise') exDone += s.exercises;
+  });
+  return {
+    sectionsRead: Math.min(sectionsRead, ch.sections),
+    exDone: Math.min(exDone, ch.exercises),
+    readPct: Math.min(100, (sectionsRead / ch.sections) * 100),
+    exPct: ch.exercises > 0 ? Math.min(100, (exDone / ch.exercises) * 100) : 0,
+  };
+}
+
+function showChapterDetail(ch) {
+  // Highlight selected
+  document.querySelectorAll('.chapter-row').forEach(r => r.classList.remove('active-chapter'));
+  event.currentTarget.classList.add('active-chapter');
+
+  const prog = getChapterProgress(ch);
+  const sections = CHAPTER_SECTIONS[ch.id] || [];
+  const detail = document.getElementById('chapterDetail');
+
+  const chDays = schedule.filter(s => s.chapterId === ch.id);
+
+  detail.innerHTML = `
+    <div class="card-title">📖 第${ch.id}章 ${ch.name}</div>
+    <div style="margin-bottom:16px;">
+      <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+        <span style="font-size:13px;">章节阅读进度</span>
+        <span style="font-size:13px; font-weight:700;">${prog.sectionsRead}/${ch.sections} 节</span>
+      </div>
+      <div class="progress-wrap"><div class="progress-bar" style="width:${prog.readPct}%"></div></div>
+      <div style="display:flex; justify-content:space-between; margin-top:10px; margin-bottom:6px;">
+        <span style="font-size:13px;">习题完成进度</span>
+        <span style="font-size:13px; font-weight:700;">${prog.exDone}/${ch.exercises} 题</span>
+      </div>
+      <div class="progress-wrap"><div class="progress-bar green" style="width:${prog.exPct}%"></div></div>
+    </div>
+
+    <div style="font-weight:700; font-size:13px; margin-bottom:10px; color:var(--text-light);">章节内容</div>
+    <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:16px;">
+      ${sections.map((s,i) => `<span style="padding:4px 10px; border-radius:20px; font-size:12px; background:#eef2ff; color:var(--primary-dark);">${ch.id}.${i+1} ${s}</span>`).join('')}
+    </div>
+
+    <div style="font-weight:700; font-size:13px; margin-bottom:10px; color:var(--text-light);">学习安排 (${chDays.length}天)</div>
+    <div style="display:flex; flex-direction:column; gap:6px;">
+      ${chDays.map(d => {
+        const log = state.dayLogs[d.date];
+        const done = log && log.completed;
+        const typeLabel = { preview:'预习', read:'阅读', exercise:'习题', review:'复习' };
+        return `<div style="display:flex; align-items:center; gap:10px; padding:8px 12px; border-radius:10px; background:${done?'#dcfce7':'var(--bg)'}; font-size:12px;">
+          <span style="width:20px; height:20px; border-radius:50%; background:${done?'var(--success)':'var(--border)'}; color:white; display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:11px;">${done?'✓':''}</span>
+          <span style="color:var(--text-light); flex-shrink:0; width:80px;">Day${d.day} ${d.date.slice(5)}</span>
+          <span style="flex:1;">${d.content}</span>
+        </div>`;
+      }).join('')}
+    </div>
+  `;
+}
+
+// ========== RENDER: STATS ==========
+let overallChartInst = null;
+let chapterChartInst = null;
+
+function renderStats() {
+  // Total progress
+  const totalReadSecs = schedule.filter(s => s.type==='read').reduce((sum, s) => {
+    const log = state.dayLogs[s.date];
+    return sum + (log && log.completed ? s.sections : 0);
+  }, 0);
+  const totalExDone = schedule.filter(s => s.type==='exercise').reduce((sum, s) => {
+    const log = state.dayLogs[s.date];
+    return sum + (log && log.completed ? s.exercises : 0);
+  }, 0);
+
+  const readPct = Math.round(totalReadSecs / TOTAL_SECTIONS * 100);
+  const exPct = Math.round(totalExDone / TOTAL_EXERCISES * 100);
+
+  document.getElementById('totalReadLabel').textContent = readPct + '%';
+  document.getElementById('totalReadBar').style.width = readPct + '%';
+  document.getElementById('totalExerLabel').textContent = exPct + '%';
+  document.getElementById('totalExerBar').style.width = exPct + '%';
+
+  // Pie chart
+  const completedDays = Object.values(state.dayLogs).filter(v => v.completed).length;
+  const remainDays = 150 - completedDays;
+  const overallCtx = document.getElementById('overallChart').getContext('2d');
+  if (overallChartInst) overallChartInst.destroy();
+  overallChartInst = new Chart(overallCtx, {
+    type: 'doughnut',
+    data: {
+      labels: ['已完成', '待学习'],
+      datasets: [{ data: [completedDays, remainDays], backgroundColor: ['#4f46e5', '#e2e8f0'], borderWidth: 0, hoverOffset: 4 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom', labels: { font: { size: 12 } } },
+        tooltip: { callbacks: { label: ctx => `${ctx.label}: ${ctx.parsed} 天` } }
+      },
+      cutout: '65%',
+    }
+  });
+
+  // Chapter bar chart
+  const labels = BOOK_DATA.chapters.map(c => `Ch${c.id}`);
+  const data = BOOK_DATA.chapters.map(c => {
+    const prog = getChapterProgress(c);
+    return Math.round((prog.readPct + prog.exPct) / 2);
+  });
+  const chCtx = document.getElementById('chapterChart').getContext('2d');
+  if (chapterChartInst) chapterChartInst.destroy();
+  chapterChartInst = new Chart(chCtx, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{ label: '完成度(%)', data, backgroundColor: data.map(v => v >= 100 ? '#10b981' : v > 50 ? '#4f46e5' : v > 0 ? '#f59e0b' : '#e2e8f0'), borderRadius: 6 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: { y: { min: 0, max: 100, ticks: { callback: v => v+'%' }, grid: { color: '#f1f5f9' } }, x: { grid: { display: false } } }
+    }
+  });
+
+  // Achievements
+  renderAchievements(completedDays);
+}
+
+function renderAchievements(days) {
+  const badges = [
+    { icon:'🌱', name:'破冰', desc:'开始第1天', unlock: days >= 1 },
+    { icon:'🔥', name:'坚持7天', desc:'连续打卡7天', unlock: calcStreak() >= 7 },
+    { icon:'📚', name:'初入门', desc:'完成第1章', unlock: checkChapterDone(1) },
+    { icon:'⚡', name:'稳步前行', desc:'完成30天', unlock: days >= 30 },
+    { icon:'🏆', name:'过半程', desc:'完成75天', unlock: days >= 75 },
+    { icon:'🌟', name:'最终章', desc:'完成第20章', unlock: checkChapterDone(20) },
+    { icon:'🎓', name:'圆满完成', desc:'完成全部150天', unlock: days >= 150 },
+    { icon:'💎', name:'全勤学霸', desc:'完成所有习题', unlock: calcExercisesDone() >= TOTAL_EXERCISES },
+  ];
+  const div = document.getElementById('achievements');
+  div.innerHTML = badges.map(b => `
+    <div style="display:flex; align-items:center; gap:8px; padding:10px 14px; border-radius:12px; background:${b.unlock?'#eef2ff':'#f8fafc'}; border:2px solid ${b.unlock?'var(--primary-light)':'var(--border)'}; opacity:${b.unlock?1:0.5}; min-width:120px;">
+      <span style="font-size:22px;">${b.icon}</span>
+      <div>
+        <div style="font-size:13px; font-weight:700; color:${b.unlock?'var(--primary)':'var(--text-light)'};">${b.name}</div>
+        <div style="font-size:11px; color:var(--text-light);">${b.desc}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function checkChapterDone(chId) {
+  const ch = BOOK_DATA.chapters.find(c => c.id === chId);
+  if (!ch) return false;
+  const prog = getChapterProgress(ch);
+  return prog.readPct >= 100 && prog.exPct >= 100;
+}
+
+function calcExercisesDone() {
+  return schedule.filter(s => s.type==='exercise').reduce((sum, s) => {
+    const log = state.dayLogs[s.date];
+    return sum + (log && log.completed ? s.exercises : 0);
+  }, 0);
+}
+
+// ========== TABS ==========
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach((t, i) => {
+    const tabs = ['today','schedule','chapters','stats'];
+    t.classList.toggle('active', tabs[i] === tab);
+  });
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + tab).classList.add('active');
+
+  if (tab === 'schedule') renderSchedule();
+  else if (tab === 'chapters') renderChapters();
+  else if (tab === 'stats') renderStats();
+}
+
+// ========== CELEBRATE ==========
+function celebrate() {
+  const el = document.getElementById('celebration');
+  el.style.display = 'block';
+  el.innerHTML = '';
+  const colors = ['#4f46e5','#06b6d4','#10b981','#f59e0b','#ef4444','#8b5cf6'];
+  for (let i = 0; i < 60; i++) {
+    const p = document.createElement('div');
+    p.className = 'confetti-piece';
+    p.style.cssText = `left:${Math.random()*100}%; top:-20px; background:${colors[Math.floor(Math.random()*colors.length)]}; animation-delay:${Math.random()*1.5}s; animation-duration:${2+Math.random()*2}s; width:${6+Math.random()*10}px; height:${6+Math.random()*10}px;`;
+    el.appendChild(p);
+  }
+  setTimeout(() => { el.style.display = 'none'; }, 4000);
+}
+
+// ========== MODAL ==========
+function showModal(icon, title, msg) {
+  document.getElementById('modalIcon').textContent = icon;
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalMsg').textContent = msg;
+  document.getElementById('taskModal').classList.add('show');
+}
+function closeModal() {
+  document.getElementById('taskModal').classList.remove('show');
+}
+
+// ========== PWA Service Worker ==========
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').catch(() => {});
+}
+
+// ========== INIT ==========
+function init() {
+  renderHeader();
+  renderToday();
+  setInterval(renderHeader, 60000);
+}
+
+init();
+</script>
+</body>
+</html>

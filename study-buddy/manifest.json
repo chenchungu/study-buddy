@@ -1,0 +1,21 @@
+{
+  "name": "书童小助手 - 电路原理",
+  "short_name": "书童小助手",
+  "description": "电路原理学习规划与监督助手，150天学完全书",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#3730a3",
+  "theme_color": "#4f46e5",
+  "orientation": "portrait-primary",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["education", "productivity"],
+  "screenshots": []
+}
